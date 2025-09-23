@@ -7,8 +7,8 @@ with a chording keyboard, first demonstrated in the late 1970's.
 
 Manuals for this device may be found here:
 
-* https://www.microsoft.com/buxtoncollection/a/pdf/microwriter%20new%20users%20guide.pdf
-* https://www.microsoft.com/buxtoncollection/a/pdf/Microwriter%20General%20Systems%20Manual.pdf
+* https://web.archive.org/web/20160623191013/https://research.microsoft.com/en-us/um/people/bibuxton/buxtoncollection/a/pdf/Microwriter%20New%20Users%20Guide.pdf
+* https://web.archive.org/web/20160623191551/http://research.microsoft.com/en-us/um/people/bibuxton/buxtoncollection/a/pdf/Microwriter%20General%20Systems%20Manual.pdf
 
 I own one of these devices and extracted the EPROM contents. This
 repository contains a simple emulator for the Microwriter MW4 and some
