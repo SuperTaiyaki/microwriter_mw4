@@ -2,6 +2,8 @@
 #include <string.h>
 #include <stdint.h>
 
+#include <curses.h>
+
 /*
  * See https://datasheet.octopart.com/HD43160AH-Hitachi-datasheet-108301.pdf
  */
@@ -212,7 +214,10 @@ static void lookup(char lines[CHAR_ROWS][CHAR_COLS + 1], int code)
 uint8_t display_content[0x100];
 uint32_t cursor_index;
 int cursor_state;
-int clear;
+int clear_flag;
+
+// testing
+extern uint8_t current_scan;
 
 static void render(void)
 {
@@ -222,11 +227,14 @@ static void render(void)
    };
    char display_buffer[CHAR_ROWS + 1][SCREEN_WIDTH * (CHAR_COLS + 1) + 1] = { };
 
+   // this is a kind of misleading name, it's the pixel (in the LCD) horizontal address of the column
    int pixel_col = 0;
 
-   if (clear)
+   if (clear_flag)
    {
-      printf("\033[H\033[J");
+       // this is kind of compulsory with the curses version
+      //printf("\033[H\033[J");
+      erase();
    }
 
    for (int index = 0; index < 0x10; ++index)
@@ -235,10 +243,15 @@ static void render(void)
 
       lookup(lines, display_content[index]);
 
-      for (int pixel_row = 0; pixel_row < CHAR_ROWS; ++pixel_row)
+      for (int pixel_row = 0; pixel_row < CHAR_ROWS; ++pixel_row) // why is this pre-increment?
       {
+          /*
          memcpy(display_buffer[pixel_row] + pixel_col, lines[pixel_row], CHAR_COLS);
          display_buffer[pixel_row][pixel_col + CHAR_COLS] = ' ';
+         */
+          //move(pixel_row, pixel_col);
+          //printf("%5s ", lines[pixel_row]); // 5 = CHAR_COLS (no easy way to smash them together in C)
+          mvaddnstr(pixel_row, pixel_col, lines[pixel_row], CHAR_COLS);
       }
 
       pixel_col += CHAR_COLS + 1;
@@ -246,14 +259,37 @@ static void render(void)
 
    if (cursor_state)
    {
+       // TODO
       memcpy(display_buffer[CHAR_ROWS - 1] + cursor_index * (CHAR_COLS + 1), "@@@@@", CHAR_COLS);
    }
 
+   /*
    for (int row = 0; row < CHAR_ROWS + 1; ++row)
    {
       printf("+%s\n", display_buffer[row]);
    }
    printf("+\n");
+   */
+
+   char text[16];
+   for (int i = 0; i < 4; i++) {
+       if (current_scan & (1 << i)) {
+           text[i] = '_';
+       } else {
+           text[i] = '*';
+       }
+   }
+    for (int i = 4; i < 6; i++) {
+       if (current_scan & (1 << i)) {
+           text[i+1] = '_';
+       } else {
+           text[i+1] = '*';
+       }
+   }
+   text[7] = 0;
+   mvaddnstr(CHAR_ROWS + 2, 1, text, 8);
+
+   refresh();
 }
 
 void instruction_register(uint8_t code)
