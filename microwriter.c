@@ -18,6 +18,7 @@
 #include <stdlib.h>
 
 #include <curses.h>
+#include <SDL2/SDL.h>
 
 // would be nice: Status line showing the 6 keys and what will be sent next round
 
@@ -67,7 +68,37 @@ uint8_t scan = ~0x00;
 uint8_t current_scan = ~0x00;
 void update_input()
 {
-   int cc = getch();
+   //int cc = getch();
+   SDL_Event event;
+   while (SDL_PollEvent(&event)) {
+       SDL_KeyboardEvent *key = (SDL_KeyboardEvent *)&event;
+       int mask = 0;
+       if (event.type == SDL_KEYDOWN || event.type == SDL_KEYUP) {
+           if (key->keysym.sym == SDLK_a) {
+               mask = 0x40;
+           } else if (key -> keysym.sym == SDLK_o) {
+               mask = 0x20;
+           } else if (key -> keysym.sym == SDLK_e) {
+               mask = 0x10;
+           } else if (key -> keysym.sym == SDLK_u) {
+               mask =0x08;
+           } else if (key -> keysym.sym == SDLK_i) {
+               mask = 0x02;
+           } else if (key -> keysym.sym == SDLK_d) {
+               mask = 0x01;
+           }
+
+           if (mask != 0) {
+               if (event.type == SDL_KEYDOWN) {
+                   scan &= ~mask;
+               } else {
+                   scan |= mask;
+               }
+           }
+       }
+
+   }
+   /*
    if (cc != ERR) {
        // uint8_t scan = ~0x00;
        if (cc == 'a') {
@@ -88,12 +119,12 @@ void update_input()
        if (cc == 'd') {
            current_scan &= ~0x01; // command
        }
-       
        if (cc == ' ') {
            scan = current_scan;
            current_scan = ~0x00;
        }
    }
+   */
 }
 
 
@@ -344,10 +375,15 @@ int main(int argc, char *argv[])
 
    // if serial etc.
    // ARRRGH if I'm going to use curses the entire renderer needs to be rewritten
+   /*
    initscr();
    cbreak();
    noecho();
    nodelay(stdscr, true);
+   */
+   display_init();
+   printf("DIsplay init done\n");
+
 
    /* These appear to be necessary. */
    EF1 = 1;
@@ -374,5 +410,5 @@ int main(int argc, char *argv[])
       write(out, M, sizeof M);
       close(out);
    }
-   endwin();
+   SDL_Quit();
 }

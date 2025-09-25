@@ -8,7 +8,7 @@ COMPILE = avr-gcc -Wall -Os -mmcu=$(DEVICE)
 all: $(NAME).hex microwriter
 
 microwriter: microwriter.c display.c cdp1802.c
-	gcc -Wall -lncurses -Wextra -g $^ -o $@
+	gcc -Wall -lncurses -lSDL2 -Wextra -g $^ -o $@
  
 .c.o:
 	$(COMPILE) -c $< -o $@

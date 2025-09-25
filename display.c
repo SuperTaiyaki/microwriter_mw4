@@ -4,6 +4,8 @@
 
 #include <curses.h>
 
+#include <SDL2/SDL.h>
+
 /*
  * See https://datasheet.octopart.com/HD43160AH-Hitachi-datasheet-108301.pdf
  */
@@ -180,6 +182,8 @@ static char *charset[] = {
    "+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+",
 };
 
+static SDL_Window *window;
+
 enum
 {
    CHAR_ROWS = 11,
@@ -230,11 +234,17 @@ static void render(void)
    // this is a kind of misleading name, it's the pixel (in the LCD) horizontal address of the column
    int pixel_col = 0;
 
+   SDL_Surface *surface = SDL_GetWindowSurface(window);
+
+   struct SDL_Rect rect = {0, 0, 10, 10};
+   Uint32 color = SDL_MapRGB(surface->format, 0, 0, 0);
+
    if (clear_flag)
    {
        // this is kind of compulsory with the curses version
       //printf("\033[H\033[J");
-      erase();
+   //   erase();
+       SDL_FillRect(surface, NULL, SDL_MapRGB(surface->format, 255, 255, 255));
    }
 
    for (int index = 0; index < 0x10; ++index)
@@ -251,7 +261,15 @@ static void render(void)
          */
           //move(pixel_row, pixel_col);
           //printf("%5s ", lines[pixel_row]); // 5 = CHAR_COLS (no easy way to smash them together in C)
-          mvaddnstr(pixel_row, pixel_col, lines[pixel_row], CHAR_COLS);
+          //mvaddnstr(pixel_row, pixel_col, lines[pixel_row], CHAR_COLS);
+          for (int xx = 0; xx < CHAR_COLS;xx++) {
+              if (lines[pixel_row][xx] == '@') {
+                  rect.x = (pixel_col + xx) * 10;
+                  rect.y = pixel_row * 10;
+
+                  SDL_FillRect(surface, &rect, color);
+              }
+          }
       }
 
       pixel_col += CHAR_COLS + 1;
@@ -289,7 +307,7 @@ static void render(void)
    text[7] = 0;
    mvaddnstr(CHAR_ROWS + 2, 1, text, 8);
 
-   refresh();
+   SDL_UpdateWindowSurface(window);
 }
 
 void instruction_register(uint8_t code)
@@ -324,6 +342,16 @@ void character_register(uint8_t code)
 {
    display_content[cursor_index++] = code;
    render();
+}
+
+void display_init() {
+   SDL_Init(SDL_INIT_EVERYTHING);
+   window = SDL_CreateWindow("MW4", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 2000, 600, SDL_WINDOW_SHOWN);
+
+   if (!window) {
+       printf("ERROR: Couldn't create window\n");
+       return;
+   }
 }
 
 int _main()
