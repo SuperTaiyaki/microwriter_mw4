@@ -355,8 +355,7 @@ int main(int argc, char *argv[])
 
    struct timespec *delay = calloc(1, sizeof(struct timespec));
    //                _   _
-   delay->tv_nsec = 1600; // what the fuck?
-                          // OHHHH this is fucking CPU ticks... anyway, restore the input code later
+   delay->tv_nsec = 1000; // Real clock is 3-5MHz (the chip, anyway) - 10MHz is reasonable
 
    while (!stop)
    {
